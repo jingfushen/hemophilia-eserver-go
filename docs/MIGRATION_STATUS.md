@@ -1,7 +1,6 @@
-# EServer → Go 迁移状态
+# 接口覆盖状态
 
-基线：EServer 目录下的 PHP 版（`hemophilia-eserver`）。
-本仓库已经移除全部 PHP 源码；以下“未迁移”的接口目前没有 Go 路由。
+本仓库的 Go 服务已实现下列接口；未列出的接口目前没有 Go 路由。
 
 ## 已接通
 
@@ -16,11 +15,11 @@
 | 管理端 | `admin.php`、`patients.php`、`doctors.php`（CRUD）、`messages.php`、`logs.php`、`records.php` |
 | AI | `get_patient_ai_data.php`、`send_ai_message.php`、`send_ai_message_stream.php` |
 
-## 未迁移（调用会 404）
+## 尚未实现（调用会 404）
 
-| 模块 | EServer 接口 | 说明 |
+| 模块 | 接口 | 说明 |
 | --- | --- | --- |
-| 风险监测 | `/api/risk_monitoring.php`、`/doctor-management/api/risk_monitoring.php` | 预警、目标关节、手术监测等，PHP 原实现最大 |
+| 风险监测 | `/api/risk_monitoring.php`、`/doctor-management/api/risk_monitoring.php` | 预警、目标关节、手术监测等 |
 | 出血报告 | `/doctor-management/api/bleeding_report.php`、`bleeding_risk_analysis.php` | 医生端报告与风险分析 |
 | 手术/OCR | `/api/surgery_edit_api.php`、`/api/ocr_surgery.php` | 手术记录编辑、OCR 识别 |
 | 马塔西单抗 | `/marstacimab-monitor/api/*.php`（save/get/update/delete） | 用药监测 |
@@ -30,13 +29,12 @@
 | 医生邀请 | `/admin-panel/api/doctors.php` 的 invite actions | `create_invite`、`invite_detail`、`register_by_invite` |
 | 运维诊断 | `clear_cache.php`、`cleanup_logs.php`、`diagnostics.php`、`optimize_database.php`、`export_db_schema.php`、`init_dicom.php` 等 | 管理/运维工具 |
 
-## 已做的 EServer 适配
+## 兼容与数据适配
 
-- `internal/server/eserver_compat.go`：EServer 各模块 API 前缀到旧兼容路由的映射，以及 `dicom_download.php` / `dicom_preview.php` 的文件名映射。
-- `patients.id`、`doctors.id` 按 EServer 的 `varchar(11)` 手机号语义显式写入。
+- `internal/server`：模块 API 前缀到兼容路由的映射，以及 `dicom_download.php` / `dicom_preview.php` 的文件名映射。
+- `patients.id`、`doctors.id` 使用 `varchar(11)` 手机号语义。
 - JSON 请求里的 `patient_id`、`record_id` 同时接受数字和数字字符串。
-- 增加 EServer 的因子类型（`VIII_RECOMB`、`IX_RECOMB`）与治疗类型（`围手术期治疗`）。
-- 删除旧 Go 版的 Flutter 目录、旧中文页面、旧部署脚本和旧 SQL 迁移副本，前端整体换成 EServer 的页面。
+- 因子类型支持 `VIII`、`VIII_RECOMB`、`IX`、`IX_RECOMB`、`VWF`；治疗类型包含 `规律性替代治疗`、`出血后治疗`、`围手术期治疗`。
 
 ## 建议后续顺序
 
