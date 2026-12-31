@@ -59,3 +59,7 @@ go build -o hemophilia-server ./cmd/server
 可选：`go run ./cmd/seed` 可创建演示账号（所需的 `DEMO_*` 环境变量见该命令源码）。
 
 接口覆盖与尚未实现的功能见 [docs/MIGRATION_STATUS.md](docs/MIGRATION_STATUS.md)。
+
+## License
+
+MIT License. See [LICENSE](LICENSE).
